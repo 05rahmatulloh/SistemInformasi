@@ -1,22 +1,21 @@
-# Tahap 2 - Autentikasi, RBAC, Manajemen User
+# Tahap 3 - CRUD Kriteria & Skala Penilaian
 
-Prasyarat: Tahap 1 sudah terpasang dan `php artisan migrate --seed` berhasil.
+Prasyarat: Tahap 1 dan 2 terpasang.
 
 ## Pasang
-1. Salin isi zip ke root proyek Laravel 11+.
-   - `bootstrap/app.php` MENIMPA file bawaan (hanya menambah alias middleware `role`).
-     Jika file Anda sudah dimodifikasi, cukup tambahkan blok `$middleware->alias([...])` secara manual.
-   - `app/Models/User.php` menimpa versi Tahap 1 (menambah `hasRelatedRecords()`).
-   - `routes/web.php` menimpa bawaan.
-2. `php artisan serve`, buka `/login`.
-3. Uji: `php artisan test --filter=RbacTest`
+1. Salin isi zip ke root proyek.
+   - `routes/web.php` dan `resources/views/layouts/app.blade.php` MENIMPA versi Tahap 2
+     (menambah route kriteria/skala dan menu "Kriteria & Skala"). Jika sudah Anda ubah, gabungkan manual.
+2. Tidak ada migrasi baru. Login sebagai admin, buka menu "Kriteria & Skala".
+3. Uji: `php artisan test --filter=KriteriaSkalaTest`
 
-## Akun demo (password: `password`)
-admin@demo.test, penilai@demo.test, pimpinan@demo.test
+## Aturan bisnis yang diterapkan
+- Kode kriteria unik; bobot > 0 (tidak harus berjumlah 1, dinormalisasi otomatis: Wj = wj / Σwj, ditampilkan di tabel).
+- Nilai skala WAJIB > 0 dan unik per kriteria (WP memangkatkan nilai; 0 merusak pangkat negatif pada kriteria cost).
+- Kriteria/skala yang sudah dipakai penilaian tidak bisa dihapus -> pakai "Nonaktifkan".
+- Kriteria nonaktif tidak ikut perhitungan WP (scope `Kriteria::aktif()`), data lama tetap utuh.
+- Tambah kriteria/ubah bobot saat demo tidak perlu migrasi; hasil WP lama aman karena snapshot per batch (Tahap 5).
+- Penjelasan parameter route: `->parameters(['kriteria' => 'kriteria'])` dipakai agar Laravel tidak men-singularkan "kriteria".
 
 ## Catatan
-- Tailwind lewat CDN agar langsung jalan; ganti ke Vite saat finalisasi.
-- Login dibatasi 5 percobaan/menit, session di-regenerate setelah login, password Bcrypt via cast `hashed`.
-- `UserPolicy` terdeteksi otomatis (Laravel 11).
-- Test memakai `User::factory()` (password bawaan = `password`); pakai DB test terpisah (mis. SQLite in-memory di phpunit.xml).
-- Belum dijalankan di sini (tanpa PHP/jaringan). Jika ada yang gagal, kirim outputnya.
+Belum dijalankan di sini (tanpa PHP/jaringan). Kirim output jika ada error/test gagal.
