@@ -20,4 +20,3 @@ admin@demo.test, penilai@demo.test, pimpinan@demo.test
 - `UserPolicy` terdeteksi otomatis (Laravel 11).
 - Test memakai `User::factory()` (password bawaan = `password`); pakai DB test terpisah (mis. SQLite in-memory di phpunit.xml).
 - Belum dijalankan di sini (tanpa PHP/jaringan). Jika ada yang gagal, kirim outputnya.
-# SistemInformasi
