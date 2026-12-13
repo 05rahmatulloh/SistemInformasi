@@ -1,6 +1,7 @@
 <?php
 use App\Http\Controllers\Admin\{AlternatifController, KriteriaController, SkalaPenilaianController, UserController};
 use App\Http\Controllers\Auth\LoginController;
+use App\Http\Controllers\Penilai\{PenilaianController, WpController};
 use App\Http\Controllers\DashboardController;
 use Illuminate\Support\Facades\Route;
 
@@ -25,6 +26,8 @@ Route::middleware('auth')->group(function () {
             ->only(['index', 'store', 'update', 'destroy'])
             ->parameters(['kriteria' => 'kriteria', 'skala' => 'skala']);
 
+        Route::delete('wp/{batch}', [WpController::class, 'destroy'])->name('wp.destroy');
+
         // Tahap 4: alternatif (route statis harus SEBELUM resource agar tidak tertangkap {alternatif})
         Route::get('alternatif/template', [AlternatifController::class, 'template'])->name('alternatif.template');
         Route::post('alternatif/import', [AlternatifController::class, 'import'])->name('alternatif.import');
@@ -32,7 +35,18 @@ Route::middleware('auth')->group(function () {
         Route::resource('alternatif', AlternatifController::class)->except('show')->parameters(['alternatif' => 'alternatif']);
     });
 
-    // Tahap 5: group penilai (role:admin,penilai)
+    // Tahap 5: input penilaian & perhitungan WP (admin juga boleh membantu menilai)
+    Route::middleware('role:admin,penilai')->prefix('penilai')->name('penilai.')->group(function () {
+        Route::get('alternatif', [PenilaianController::class, 'index'])->name('alternatif.index');
+        Route::get('alternatif/{alternatif}/nilai', [PenilaianController::class, 'edit'])->name('nilai.edit');
+        Route::put('alternatif/{alternatif}/nilai', [PenilaianController::class, 'update'])->name('nilai.update');
+
+        Route::get('wp', [WpController::class, 'index'])->name('wp.index');
+        Route::post('wp/hitung', [WpController::class, 'hitung'])->name('wp.hitung');
+        Route::get('wp-simulasi', [WpController::class, 'simulasi'])->name('wp.simulasi');
+        Route::post('wp-simulasi', [WpController::class, 'simulasiHitung'])->name('wp.simulasi.hitung');
+        Route::get('wp/{batch}', [WpController::class, 'show'])->name('wp.show');
+    });
     // Tahap 7: group pimpinan (role:pimpinan,admin)
     // Tahap 7: GET/POST /prediksi (Mode Pengguna, tanpa login, throttle)
 });

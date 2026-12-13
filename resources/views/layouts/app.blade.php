@@ -16,6 +16,8 @@
         ['Manajemen User', 'admin.users.index', ['admin'], 'admin.users.*'],
         ['Kriteria & Skala', 'admin.kriteria.index', ['admin'], 'admin.kriteria.*'],
         ['Data Pelamar', 'admin.alternatif.index', ['admin'], 'admin.alternatif.*'],
+        ['Input Penilaian', 'penilai.alternatif.index', ['admin','penilai'], ['penilai.alternatif.*', 'penilai.nilai.*']],
+        ['Perhitungan WP', 'penilai.wp.index', ['admin','penilai'], 'penilai.wp.*'],
         // Tahap berikutnya menambah menu: Kriteria, Alternatif, Penilaian, WP, Model ML, Evaluasi, dst.
     ];
     $roleLabel = ['admin' => 'Admin', 'penilai' => 'Penilai', 'pimpinan' => 'Pimpinan'][$role];
@@ -30,7 +32,7 @@
             @foreach ($menu as [$label, $route, $roles, $pattern])
                 @if (in_array($role, $roles))
                     <a href="{{ route($route) }}"
-                       class="block whitespace-nowrap rounded px-3 py-2 text-sm hover:bg-slate-800 {{ request()->routeIs($pattern) ? 'bg-slate-800 font-medium' : '' }}">{{ $label }}</a>
+                       class="block whitespace-nowrap rounded px-3 py-2 text-sm hover:bg-slate-800 {{ request()->routeIs(...(array) $pattern) ? 'bg-slate-800 font-medium' : '' }}">{{ $label }}</a>
                 @endif
             @endforeach
         </nav>
@@ -48,6 +50,9 @@
         <main class="p-5">
             @if (session('success'))
                 <div class="mb-4 rounded border border-green-300 bg-green-50 px-4 py-2 text-sm text-green-800">{{ session('success') }}</div>
+            @endif
+            @if (session('warning'))
+                <div class="mb-4 rounded border border-amber-300 bg-amber-50 px-4 py-2 text-sm text-amber-800">{{ session('warning') }}</div>
             @endif
             @if ($errors->any())
                 <div class="mb-4 rounded border border-red-300 bg-red-50 px-4 py-2 text-sm text-red-800">

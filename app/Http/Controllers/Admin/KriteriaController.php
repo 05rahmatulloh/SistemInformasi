@@ -39,6 +39,9 @@ class KriteriaController extends Controller {
         if ($kriteria->penilaians()->exists()) {
             return back()->withErrors(['delete' => 'Kriteria sudah dipakai pada penilaian. Nonaktifkan saja agar data lama tetap aman.']);
         }
+        if (\App\Models\BatchKriteriaSnapshot::where('kriteria_id', $kriteria->id)->exists()) {
+            return back()->withErrors(['delete' => 'Kriteria tercatat pada batch perhitungan WP, tidak dapat dihapus. Nonaktifkan saja.']);
+        }
         $kriteria->delete(); // skala ikut terhapus (cascade)
         return back()->with('success', 'Kriteria dihapus.');
     }
