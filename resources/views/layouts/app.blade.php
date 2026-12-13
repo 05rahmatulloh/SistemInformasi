@@ -15,6 +15,7 @@
         ['Dashboard', 'dashboard', ['admin','penilai','pimpinan'], 'dashboard'],
         ['Manajemen User', 'admin.users.index', ['admin'], 'admin.users.*'],
         ['Kriteria & Skala', 'admin.kriteria.index', ['admin'], 'admin.kriteria.*'],
+        ['Data Pelamar', 'admin.alternatif.index', ['admin'], 'admin.alternatif.*'],
         // Tahap berikutnya menambah menu: Kriteria, Alternatif, Penilaian, WP, Model ML, Evaluasi, dst.
     ];
     $roleLabel = ['admin' => 'Admin', 'penilai' => 'Penilai', 'pimpinan' => 'Pimpinan'][$role];
