@@ -23,6 +23,7 @@
     <input type="password" name="password" required class="mb-3 mt-1 w-full rounded border px-3 py-2 text-sm">
     <label class="mb-4 flex items-center gap-2 text-sm"><input type="checkbox" name="remember"> Ingat saya</label>
     <button class="w-full rounded bg-slate-900 py-2 text-sm text-white hover:bg-slate-700">Masuk</button>
+    <a href="{{ route('prediksi') }}" class="mt-3 block text-center text-sm text-blue-600 hover:underline">Prediksi Cepat (tanpa login)</a>
 </form>
 </body>
 </html>
