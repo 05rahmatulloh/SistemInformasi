@@ -8,4 +8,5 @@
     <div class="rounded-lg bg-white p-4 shadow-sm"><div class="text-xs text-slate-500">Kriteria aktif</div><div class="text-2xl font-semibold">{{ $stat['kriteria'] }}</div></div>
     <div class="rounded-lg bg-white p-4 shadow-sm"><div class="text-xs text-slate-500">Pelamar</div><div class="text-2xl font-semibold">{{ $stat['alternatif'] }}</div></div>
 </div>
+<div class="mt-4">@include('partials.ml_status', ['status' => $mlStatus])</div>
 @endsection

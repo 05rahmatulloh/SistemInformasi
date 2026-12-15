@@ -2,16 +2,18 @@
 namespace App\Http\Controllers;
 
 use App\Models\{Alternatif, Kriteria, User};
+use App\Services\MlClient;
 
 class DashboardController extends Controller {
-    public function __invoke() {
+    public function __invoke(MlClient $ml) {
         $user = auth()->user();
-        // Tahap 5-7 akan mengisi statistik WP & ML. Sementara: ringkasan data dasar.
         $stat = [
             'user'       => User::count(),
             'kriteria'   => Kriteria::aktif()->count(),
             'alternatif' => Alternatif::count(),
         ];
-        return view("dashboard.{$user->role}", compact('stat'));
+        // Status koneksi API ML hanya untuk admin (di-cache 30 detik; tidak pernah menimbulkan error 500)
+        $mlStatus = $user->role === 'admin' ? $ml->status() : null;
+        return view("dashboard.{$user->role}", compact('stat', 'mlStatus'));
     }
 }
