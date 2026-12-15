@@ -17,7 +17,13 @@
         ['Kriteria & Skala', 'admin.kriteria.index', ['admin'], 'admin.kriteria.*'],
         ['Data Pelamar', 'admin.alternatif.index', ['admin'], 'admin.alternatif.*'],
         ['Input Penilaian', 'penilai.alternatif.index', ['admin','penilai'], ['penilai.alternatif.*', 'penilai.nilai.*']],
+        ['Import Penilaian', 'penilai.import.index', ['admin','penilai'], 'penilai.import.*'],
         ['Perhitungan WP', 'penilai.wp.index', ['admin','penilai'], 'penilai.wp.*'],
+        ['Model ML', 'admin.model.index', ['admin'], 'admin.model.*'],
+        ['Ringkasan', 'pimpinan.ringkasan', ['admin','pimpinan'], 'pimpinan.ringkasan'],
+        ['Evaluasi Model', 'pimpinan.evaluasi.index', ['admin','pimpinan'], 'pimpinan.evaluasi.*'],
+        ['Uji Banding Narasumber', 'pimpinan.perbandingan', ['admin','pimpinan'], 'pimpinan.perbandingan'],
+        ['Prediksi Cepat', 'prediksi', ['admin','penilai','pimpinan'], 'prediksi*'],
         // Tahap berikutnya menambah menu: Kriteria, Alternatif, Penilaian, WP, Model ML, Evaluasi, dst.
     ];
     $roleLabel = ['admin' => 'Admin', 'penilai' => 'Penilai', 'pimpinan' => 'Pimpinan'][$role];

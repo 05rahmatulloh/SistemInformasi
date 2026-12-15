@@ -1,11 +1,27 @@
 <?php
-use App\Http\Controllers\Admin\{AlternatifController, KriteriaController, SkalaPenilaianController, UserController};
+
+use App\Http\Controllers\Admin\AlternatifController;
+use App\Http\Controllers\Admin\KriteriaController;
+use App\Http\Controllers\Admin\ModelController;
+use App\Http\Controllers\Admin\SkalaPenilaianController;
+use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Auth\LoginController;
-use App\Http\Controllers\Penilai\{PenilaianController, WpController};
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\Penilai\PenilaianController;
+use App\Http\Controllers\Penilai\PenilaianImportController;
+use App\Http\Controllers\Penilai\WpController;
+use App\Http\Controllers\Pimpinan\EksporController;
+use App\Http\Controllers\Pimpinan\EvaluasiController;
+use App\Http\Controllers\Pimpinan\PerbandinganController;
+use App\Http\Controllers\Pimpinan\RingkasanController;
+use App\Http\Controllers\PrediksiController;
 use Illuminate\Support\Facades\Route;
 
 Route::redirect('/', '/dashboard');
+
+// Mode Pengguna: tanpa login, dibatasi laju
+Route::get('/prediksi', [PrediksiController::class, 'show'])->name('prediksi');
+Route::post('/prediksi', [PrediksiController::class, 'hitung'])->middleware('throttle:30,1')->name('prediksi.hitung');
 
 Route::middleware('guest')->group(function () {
     Route::get('/login', [LoginController::class, 'show'])->name('login');
@@ -28,6 +44,10 @@ Route::middleware('auth')->group(function () {
 
         Route::delete('wp/{batch}', [WpController::class, 'destroy'])->name('wp.destroy');
 
+        // Tahap 7: model ML
+        Route::get('model', [ModelController::class, 'index'])->name('model.index');
+        Route::post('model/train', [ModelController::class, 'train'])->name('model.train');
+
         // Tahap 4: alternatif (route statis harus SEBELUM resource agar tidak tertangkap {alternatif})
         Route::get('alternatif/template', [AlternatifController::class, 'template'])->name('alternatif.template');
         Route::post('alternatif/import', [AlternatifController::class, 'import'])->name('alternatif.import');
@@ -38,6 +58,12 @@ Route::middleware('auth')->group(function () {
     // Tahap 5: input penilaian & perhitungan WP (admin juga boleh membantu menilai)
     Route::middleware('role:admin,penilai')->prefix('penilai')->name('penilai.')->group(function () {
         Route::get('alternatif', [PenilaianController::class, 'index'])->name('alternatif.index');
+        // Tahap 8: import penilaian massal (rute statis sebelum rute berparameter)
+        Route::get('import', [PenilaianImportController::class, 'index'])->name('import.index');
+        Route::get('import/template', [PenilaianImportController::class, 'template'])->name('import.template');
+        Route::post('import', [PenilaianImportController::class, 'import'])->name('import.store');
+        Route::post('import/massal/{kriteria}', [PenilaianImportController::class, 'isiMassal'])->name('import.massal');
+
         Route::get('alternatif/{alternatif}/nilai', [PenilaianController::class, 'edit'])->name('nilai.edit');
         Route::put('alternatif/{alternatif}/nilai', [PenilaianController::class, 'update'])->name('nilai.update');
 
@@ -47,6 +73,13 @@ Route::middleware('auth')->group(function () {
         Route::post('wp-simulasi', [WpController::class, 'simulasiHitung'])->name('wp.simulasi.hitung');
         Route::get('wp/{batch}', [WpController::class, 'show'])->name('wp.show');
     });
-    // Tahap 7: group pimpinan (role:pimpinan,admin)
-    // Tahap 7: GET/POST /prediksi (Mode Pengguna, tanpa login, throttle)
+    // Tahap 7: dashboard, evaluasi model, uji banding narasumber
+    Route::middleware('role:pimpinan,admin')->prefix('pimpinan')->name('pimpinan.')->group(function () {
+        Route::get('ringkasan', RingkasanController::class)->name('ringkasan');
+        Route::get('evaluasi', [EvaluasiController::class, 'index'])->name('evaluasi.index');
+        Route::get('evaluasi/{evaluation}', [EvaluasiController::class, 'show'])->name('evaluasi.show');
+        Route::get('perbandingan', PerbandinganController::class)->name('perbandingan');
+        Route::get('ekspor/{jenis}/{format}', EksporController::class)->name('ekspor')
+            ->where('jenis', 'seleksi|evaluasi|perbandingan')->where('format', 'pdf|excel|csv');
+    });
 });
