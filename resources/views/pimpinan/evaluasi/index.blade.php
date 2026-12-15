@@ -14,12 +14,15 @@
     </select>
 </form>
 
+<<<<<<< HEAD
 <div class="mb-4 flex flex-wrap items-center gap-2 text-sm">
     <span class="font-medium">Ekspor evaluasi:</span>
     @foreach (['pdf' => 'PDF', 'excel' => 'Excel', 'csv' => 'CSV'] as $f => $l)
         <a href="{{ route('pimpinan.ekspor', ['jenis' => 'evaluasi', 'format' => $f, 'run' => $runId]) }}" class="rounded border px-3 py-1 hover:bg-slate-100">{{ $l }}</a>
     @endforeach
 </div>
+=======
+>>>>>>> 3910dc400275012fe524aad2fa49704b501341b1
 @include('partials.chart_metrik', ['grafik' => $grafik, 'canvasId' => 'grafikEvaluasi'])
 
 <div class="mt-6 overflow-x-auto rounded-lg bg-white shadow-sm">

@@ -12,12 +12,15 @@
     </select>
 </form>
 
+<<<<<<< HEAD
 <div class="mb-4 flex flex-wrap items-center gap-2 text-sm">
     <span class="font-medium">Ekspor hasil seleksi:</span>
     @foreach (['pdf' => 'PDF', 'excel' => 'Excel', 'csv' => 'CSV'] as $f => $l)
         <a href="{{ route('pimpinan.ekspor', ['jenis' => 'seleksi', 'format' => $f, 'batch' => $batch->id]) }}" class="rounded border px-3 py-1 hover:bg-slate-100">{{ $l }}</a>
     @endforeach
 </div>
+=======
+>>>>>>> 3910dc400275012fe524aad2fa49704b501341b1
 @php($total = $jumlahLabel->sum())
 <div class="mb-6 grid gap-4 lg:grid-cols-3">
     <div class="rounded-lg bg-white p-4 shadow-sm lg:col-span-2">

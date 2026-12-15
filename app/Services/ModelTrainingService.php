@@ -1,4 +1,5 @@
 <?php
+<<<<<<< HEAD
 
 namespace App\Services;
 
@@ -21,12 +22,32 @@ class ModelTrainingService
         $snaps = $batch->snapshots()->with('kriteria:id,kode_kriteria,nama_kriteria,urutan')->get()->all();
         usort($snaps, fn ($a, $b) => [$a->kriteria->urutan, $a->kriteria_id] <=> [$b->kriteria->urutan, $b->kriteria_id]);
 
+=======
+namespace App\Services;
+
+use App\Exceptions\MlException;
+use App\Models\{BatchNilaiSnapshot, BatchPerhitungan, ModelEvaluation, ModelEvaluationClass, User};
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
+
+class ModelTrainingService {
+    public function __construct(private MlClient $ml) {}
+
+    /** Kriteria (snapshot) pada batch, urut seperti saat pelatihan: ini adalah daftar FITUR model. */
+    public function fiturSnapshots(BatchPerhitungan $batch): array {
+        $snaps = $batch->snapshots()->with('kriteria:id,kode_kriteria,nama_kriteria,urutan')->get()->all();
+        usort($snaps, fn ($a, $b) => [$a->kriteria->urutan, $a->kriteria_id] <=> [$b->kriteria->urutan, $b->kriteria_id]);
+>>>>>>> 3910dc400275012fe524aad2fa49704b501341b1
         return $snaps;
     }
 
     /** @return array{0:string[],1:array[]} [nama fitur, records] */
+<<<<<<< HEAD
     public function dataset(BatchPerhitungan $batch): array
     {
+=======
+    public function dataset(BatchPerhitungan $batch): array {
+>>>>>>> 3910dc400275012fe524aad2fa49704b501341b1
         $snaps = $this->fiturSnapshots($batch);
         $fitur = array_map(fn ($s) => $s->kriteria->kode_kriteria, $snaps);
         foreach ($fitur as $f) {
@@ -43,6 +64,7 @@ class ModelTrainingService
         $records = [];
         foreach ($batch->hasil()->get(['alternatif_id', 'label_kelayakan']) as $h) {
             $row = ['id' => $h->alternatif_id];
+<<<<<<< HEAD
             foreach ($snaps as $s) {
                 $row[$s->kriteria->kode_kriteria] = (float) ($nilai[$h->alternatif_id][$s->kriteria_id] ?? 0);
             }
@@ -50,15 +72,28 @@ class ModelTrainingService
             $records[] = $row;
         }
 
+=======
+            foreach ($snaps as $s) $row[$s->kriteria->kode_kriteria] = (float) ($nilai[$h->alternatif_id][$s->kriteria_id] ?? 0);
+            $row['label'] = $h->label_kelayakan;
+            $records[] = $row;
+        }
+>>>>>>> 3910dc400275012fe524aad2fa49704b501341b1
         return [$fitur, $records];
     }
 
     /**
+<<<<<<< HEAD
      * @param  string  $split  '70:30' | '80:20' | 'keduanya'
      * @return array{run_id:string,evaluations:ModelEvaluation[],peringatan:string[]}
      */
     public function latih(User $user, BatchPerhitungan $batch, string $split, int $randomState): array
     {
+=======
+     * @param string $split '70:30' | '80:20' | 'keduanya'
+     * @return array{run_id:string,evaluations:ModelEvaluation[],peringatan:string[]}
+     */
+    public function latih(User $user, BatchPerhitungan $batch, string $split, int $randomState): array {
+>>>>>>> 3910dc400275012fe524aad2fa49704b501341b1
         [$fitur, $records] = $this->dataset($batch);
         $min = (int) config('ml.min_records');
         if (count($records) < $min) {
@@ -86,6 +121,7 @@ class ModelTrainingService
         $peringatan = [];
 
         DB::transaction(function () use ($hasil, $deployIdx, $user, $batch, $runId, &$evals, &$peringatan) {
+<<<<<<< HEAD
             if ($hasil[$deployIdx]['deployed'] ?? false) {
                 ModelEvaluation::where('is_best', true)->update(['is_best' => false]);
             }
@@ -94,6 +130,12 @@ class ModelTrainingService
                 foreach ($r['warnings'] ?? [] as $w) {
                     $peringatan[] = "[{$r['split_ratio']}] $w";
                 }
+=======
+            if ($hasil[$deployIdx]['deployed'] ?? false) ModelEvaluation::where('is_best', true)->update(['is_best' => false]);
+
+            foreach ($hasil as $i => $r) {
+                foreach ($r['warnings'] ?? [] as $w) $peringatan[] = "[{$r['split_ratio']}] $w";
+>>>>>>> 3910dc400275012fe524aad2fa49704b501341b1
                 foreach ($r['models'] as $m) {
                     $aktif = ($i === $deployIdx) && ($r['deployed'] ?? false) && $m['nama_model'] === $r['best_model'];
                     $e = ModelEvaluation::create([
@@ -121,20 +163,28 @@ class ModelTrainingService
     }
 
     /** Pemenang antar split: F1 makro, lalu akurasi, seri -> Decision Tree (aturan sama dengan layanan Python). */
+<<<<<<< HEAD
     private function indeksTerbaik(array $hasil): int
     {
+=======
+    private function indeksTerbaik(array $hasil): int {
+>>>>>>> 3910dc400275012fe524aad2fa49704b501341b1
         $skor = [];
         foreach ($hasil as $i => $r) {
             $m = collect($r['models'])->firstWhere('nama_model', $r['best_model']);
             $skor[$i] = [$m['f1_macro'], $m['accuracy'], $m['nama_model'] === 'decision_tree' ? 1 : 0];
         }
         $terbaik = 0;
+<<<<<<< HEAD
         foreach ($skor as $i => $s) {
             if ($s > $skor[$terbaik]) {
                 $terbaik = $i;
             }
         }
 
+=======
+        foreach ($skor as $i => $s) if ($s > $skor[$terbaik]) $terbaik = $i;
+>>>>>>> 3910dc400275012fe524aad2fa49704b501341b1
         return $terbaik;
     }
 }

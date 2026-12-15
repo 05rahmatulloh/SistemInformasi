@@ -1,10 +1,16 @@
 <?php
+<<<<<<< HEAD
 
 use App\Http\Controllers\Admin\AlternatifController;
 use App\Http\Controllers\Admin\KriteriaController;
 use App\Http\Controllers\Admin\ModelController;
 use App\Http\Controllers\Admin\SkalaPenilaianController;
 use App\Http\Controllers\Admin\UserController;
+=======
+use App\Http\Controllers\Admin\{AlternatifController, KriteriaController, ModelController, SkalaPenilaianController, UserController};
+use App\Http\Controllers\Pimpinan\{EvaluasiController, PerbandinganController, RingkasanController};
+use App\Http\Controllers\PrediksiController;
+>>>>>>> 3910dc400275012fe524aad2fa49704b501341b1
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\Penilai\PenilaianController;
@@ -79,7 +85,11 @@ Route::middleware('auth')->group(function () {
         Route::get('evaluasi', [EvaluasiController::class, 'index'])->name('evaluasi.index');
         Route::get('evaluasi/{evaluation}', [EvaluasiController::class, 'show'])->name('evaluasi.show');
         Route::get('perbandingan', PerbandinganController::class)->name('perbandingan');
+<<<<<<< HEAD
         Route::get('ekspor/{jenis}/{format}', EksporController::class)->name('ekspor')
             ->where('jenis', 'seleksi|evaluasi|perbandingan')->where('format', 'pdf|excel|csv');
+=======
+        // Tahap 8: ekspor PDF/Excel
+>>>>>>> 3910dc400275012fe524aad2fa49704b501341b1
     });
 });
