@@ -1,5 +1,4 @@
 <?php
-<<<<<<< HEAD
 
 namespace Tests\Feature;
 
@@ -26,27 +25,11 @@ class MlIntegrasiTest extends TestCase
 
     protected function setUp(): void
     {
-=======
-namespace Tests\Feature;
-
-use App\Models\{Alternatif, BatchPerhitungan, Kriteria, ModelEvaluation, ModelEvaluationClass, Penilaian, PredictionLog, User};
-use App\Services\{MlClient, WpService};
-use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Http\Client\ConnectionException;
-use Illuminate\Support\Facades\{Cache, Http};
-use Tests\TestCase;
-
-class MlIntegrasiTest extends TestCase {
-    use RefreshDatabase;
-
-    protected function setUp(): void {
->>>>>>> 3910dc400275012fe524aad2fa49704b501341b1
         parent::setUp();
         config(['ml.base_url' => 'http://ml.test', 'ml.api_key' => 'kunci', 'ml.min_records' => 60]);
         Cache::flush();
     }
 
-<<<<<<< HEAD
     private function user(string $role): User
     {
         return User::factory()->create(['role' => $role]);
@@ -55,12 +38,6 @@ class MlIntegrasiTest extends TestCase {
     /** 60 pelamar, 2 kriteria (C1 benefit, C2 cost), sudah dihitung WP. */
     private function batch60(User $u, string $kode1 = 'C1'): BatchPerhitungan
     {
-=======
-    private function user(string $role): User { return User::factory()->create(['role' => $role]); }
-
-    /** 60 pelamar, 2 kriteria (C1 benefit, C2 cost), sudah dihitung WP. */
-    private function batch60(User $u, string $kode1 = 'C1'): BatchPerhitungan {
->>>>>>> 3910dc400275012fe524aad2fa49704b501341b1
         $k1 = Kriteria::create(['kode_kriteria' => $kode1, 'nama_kriteria' => 'IPK', 'jenis' => 'benefit', 'bobot' => 2, 'urutan' => 1]);
         $k2 = Kriteria::create(['kode_kriteria' => 'C2', 'nama_kriteria' => 'Penghasilan', 'jenis' => 'cost', 'bobot' => 1, 'urutan' => 2]);
         $s1 = $s2 = [];
@@ -73,20 +50,13 @@ class MlIntegrasiTest extends TestCase {
             Penilaian::create(['alternatif_id' => $a->id, 'kriteria_id' => $k1->id, 'skala_penilaian_id' => $s1[($i % 5) + 1]->id, 'penilai_id' => $u->id]);
             Penilaian::create(['alternatif_id' => $a->id, 'kriteria_id' => $k2->id, 'skala_penilaian_id' => $s2[(intdiv($i, 5) % 5) + 1]->id, 'penilai_id' => $u->id]);
         }
-<<<<<<< HEAD
 
-=======
->>>>>>> 3910dc400275012fe524aad2fa49704b501341b1
         return app(WpService::class)->jalankan($u, 'Batch uji', ['mode' => 'persentil', 'persen_layak' => 30, 'persen_dipertimbangkan' => 30]);
     }
 
     /** Respons /train palsu dengan bentuk yang sama seperti layanan Python. */
-<<<<<<< HEAD
     private function respons(string $split = '80:20', string $best = 'decision_tree', float $accTree = 0.8, float $accMlp = 0.7, bool $deployed = true): array
     {
-=======
-    private function respons(string $split = '80:20', string $best = 'decision_tree', float $accTree = 0.8, float $accMlp = 0.7, bool $deployed = true): array {
->>>>>>> 3910dc400275012fe524aad2fa49704b501341b1
         $labels = ['Layak', 'Dipertimbangkan', 'Tidak Layak'];
         $model = fn (string $nama, float $acc) => [
             'nama_model' => $nama, 'accuracy' => $acc, 'precision_macro' => $acc, 'recall_macro' => $acc, 'f1_macro' => $acc,
@@ -95,10 +65,7 @@ class MlIntegrasiTest extends TestCase {
             'hyperparameters' => ['random_state' => 123],
             'salah_klasifikasi' => [['id' => 1, 'aktual' => 'Layak', 'prediksi' => 'Tidak Layak', 'keyakinan' => 0.9]],
         ];
-<<<<<<< HEAD
 
-=======
->>>>>>> 3910dc400275012fe524aad2fa49704b501341b1
         return [
             'split_ratio' => $split, 'random_state' => 123, 'stratified' => true, 'jumlah_data' => 60,
             'jumlah_data_latih' => $split === '80:20' ? 48 : 42, 'jumlah_data_uji' => $split === '80:20' ? 12 : 18,
@@ -109,18 +76,11 @@ class MlIntegrasiTest extends TestCase {
         ];
     }
 
-<<<<<<< HEAD
     private function stubs(array $override = []): array
     {
         return $override + [
             'ml.test/health' => Http::response(['status' => 'ok', 'model_loaded' => true]),
             'ml.test/train' => Http::response($this->respons()),
-=======
-    private function stubs(array $override = []): array {
-        return $override + [
-            'ml.test/health'  => Http::response(['status' => 'ok', 'model_loaded' => true]),
-            'ml.test/train'   => Http::response($this->respons()),
->>>>>>> 3910dc400275012fe524aad2fa49704b501341b1
             'ml.test/predict' => Http::response(['label' => 'Layak', 'probability' => 0.87,
                 'probabilities' => ['Layak' => 0.87, 'Dipertimbangkan' => 0.10, 'Tidak Layak' => 0.03], 'model' => 'decision_tree', 'trained_at' => 'x']),
             'ml.test/predict/batch' => function ($request) {
@@ -130,22 +90,14 @@ class MlIntegrasiTest extends TestCase {
         ];
     }
 
-<<<<<<< HEAD
     private function latih(User $admin, string $split = '80:20', array $extra = [])
     {
-=======
-    private function latih(User $admin, string $split = '80:20', array $extra = []) {
->>>>>>> 3910dc400275012fe524aad2fa49704b501341b1
         return $this->actingAs($admin)->post('/admin/model/train', $extra + ['batch_id' => BatchPerhitungan::firstOrFail()->id, 'split' => $split, 'random_state' => 123]);
     }
 
     // ------------------------------------------------------------------ akses & fallback
-<<<<<<< HEAD
     public function test_hak_akses_per_role(): void
     {
-=======
-    public function test_hak_akses_per_role(): void {
->>>>>>> 3910dc400275012fe524aad2fa49704b501341b1
         Http::fake($this->stubs());
         $this->actingAs($this->user('pimpinan'))->get('/admin/model')->assertForbidden();
         $this->actingAs($this->user('penilai'))->get('/pimpinan/ringkasan')->assertForbidden();
@@ -156,16 +108,11 @@ class MlIntegrasiTest extends TestCase {
         $this->actingAs($this->user('admin'))->get('/admin/model')->assertOk();
     }
 
-<<<<<<< HEAD
     public function test_status_ml_graceful_saat_layanan_mati(): void
     {
         Http::fake(function () {
             throw new ConnectionException('refused');
         });
-=======
-    public function test_status_ml_graceful_saat_layanan_mati(): void {
-        Http::fake(function () { throw new ConnectionException('refused'); });
->>>>>>> 3910dc400275012fe524aad2fa49704b501341b1
         $this->assertFalse(app(MlClient::class)->status()['ok']);
         $admin = $this->user('admin');
         $this->actingAs($admin)->get('/admin/model')->assertOk()->assertSee('Tidak terhubung');
@@ -173,12 +120,8 @@ class MlIntegrasiTest extends TestCase {
     }
 
     // ------------------------------------------------------------------ pelatihan
-<<<<<<< HEAD
     public function test_latih_satu_split_menyimpan_evaluasi_dan_menandai_model_aktif(): void
     {
-=======
-    public function test_latih_satu_split_menyimpan_evaluasi_dan_menandai_model_aktif(): void {
->>>>>>> 3910dc400275012fe524aad2fa49704b501341b1
         $admin = $this->user('admin');
         $batch = $this->batch60($admin);
         Http::fake($this->stubs());
@@ -198,12 +141,8 @@ class MlIntegrasiTest extends TestCase {
         $this->assertSame(['labels' => ['Layak', 'Dipertimbangkan', 'Tidak Layak'], 'matrix' => [[3, 0, 0], [0, 3, 0], [0, 0, 6]]], $aktif[0]->confusion_matrix);
     }
 
-<<<<<<< HEAD
     public function test_latih_keduanya_memilih_split_terbaik_dan_deploy_ulang(): void
     {
-=======
-    public function test_latih_keduanya_memilih_split_terbaik_dan_deploy_ulang(): void {
->>>>>>> 3910dc400275012fe524aad2fa49704b501341b1
         $admin = $this->user('admin');
         $this->batch60($admin);
         Http::fake($this->stubs(['ml.test/train' => Http::sequence()
@@ -223,12 +162,8 @@ class MlIntegrasiTest extends TestCase {
         $this->assertSame(1, ModelEvaluation::distinct('run_id')->count('run_id'));
     }
 
-<<<<<<< HEAD
     public function test_latih_ulang_memindahkan_status_aktif(): void
     {
-=======
-    public function test_latih_ulang_memindahkan_status_aktif(): void {
->>>>>>> 3910dc400275012fe524aad2fa49704b501341b1
         $admin = $this->user('admin');
         $this->batch60($admin);
         Http::fake($this->stubs());
@@ -238,12 +173,8 @@ class MlIntegrasiTest extends TestCase {
         $this->assertSame(1, ModelEvaluation::best()->count());
     }
 
-<<<<<<< HEAD
     public function test_latih_ditolak_bila_data_kurang_tanpa_memanggil_ml(): void
     {
-=======
-    public function test_latih_ditolak_bila_data_kurang_tanpa_memanggil_ml(): void {
->>>>>>> 3910dc400275012fe524aad2fa49704b501341b1
         $admin = $this->user('admin');
         $this->batch60($admin);
         config(['ml.min_records' => 100]);
@@ -253,12 +184,8 @@ class MlIntegrasiTest extends TestCase {
         $this->assertSame(0, ModelEvaluation::count());
     }
 
-<<<<<<< HEAD
     public function test_pesan_error_dari_ml_diteruskan_dan_tidak_menyimpan(): void
     {
-=======
-    public function test_pesan_error_dari_ml_diteruskan_dan_tidak_menyimpan(): void {
->>>>>>> 3910dc400275012fe524aad2fa49704b501341b1
         $admin = $this->user('admin');
         $this->batch60($admin);
         Http::fake($this->stubs(['ml.test/train' => Http::response(['error' => 'kelas_tunggal', 'message' => 'Data hanya memiliki satu kelas.'], 422)]));
@@ -266,7 +193,6 @@ class MlIntegrasiTest extends TestCase {
         $this->assertSame(0, ModelEvaluation::count());
     }
 
-<<<<<<< HEAD
     public function test_latih_saat_ml_mati_tampil_pesan_bukan_error_500(): void
     {
         $admin = $this->user('admin');
@@ -274,22 +200,12 @@ class MlIntegrasiTest extends TestCase {
         Http::fake(function () {
             throw new ConnectionException('refused');
         });
-=======
-    public function test_latih_saat_ml_mati_tampil_pesan_bukan_error_500(): void {
-        $admin = $this->user('admin');
-        $this->batch60($admin);
-        Http::fake(function () { throw new ConnectionException('refused'); });
->>>>>>> 3910dc400275012fe524aad2fa49704b501341b1
         $this->latih($admin)->assertSessionHasErrors('ml');
         $this->assertSame(0, ModelEvaluation::count());
     }
 
-<<<<<<< HEAD
     public function test_random_state_wajib_dan_berupa_angka(): void
     {
-=======
-    public function test_random_state_wajib_dan_berupa_angka(): void {
->>>>>>> 3910dc400275012fe524aad2fa49704b501341b1
         $admin = $this->user('admin');
         $this->batch60($admin);
         Http::fake($this->stubs());
@@ -298,12 +214,8 @@ class MlIntegrasiTest extends TestCase {
         $this->latih($admin, '60:40')->assertSessionHasErrors('split');
     }
 
-<<<<<<< HEAD
     public function test_kode_kriteria_bentrok_dengan_kolom_label_ditolak(): void
     {
-=======
-    public function test_kode_kriteria_bentrok_dengan_kolom_label_ditolak(): void {
->>>>>>> 3910dc400275012fe524aad2fa49704b501341b1
         $admin = $this->user('admin');
         $this->batch60($admin, 'label');
         Http::fake($this->stubs());
@@ -312,7 +224,6 @@ class MlIntegrasiTest extends TestCase {
     }
 
     // ------------------------------------------------------------------ Mode Pengguna
-<<<<<<< HEAD
     public function test_mode_pengguna_sebelum_model_dilatih(): void
     {
         $this->get('/prediksi')->assertOk()->assertSee('belum siap');
@@ -320,13 +231,6 @@ class MlIntegrasiTest extends TestCase {
 
     public function test_mode_pengguna_tanpa_login_memprediksi_dan_mencatat_log(): void
     {
-=======
-    public function test_mode_pengguna_sebelum_model_dilatih(): void {
-        $this->get('/prediksi')->assertOk()->assertSee('belum siap');
-    }
-
-    public function test_mode_pengguna_tanpa_login_memprediksi_dan_mencatat_log(): void {
->>>>>>> 3910dc400275012fe524aad2fa49704b501341b1
         $admin = $this->user('admin');
         $this->batch60($admin);
         Http::fake($this->stubs());
@@ -346,12 +250,8 @@ class MlIntegrasiTest extends TestCase {
         $this->assertNull($log->user_id);
     }
 
-<<<<<<< HEAD
     public function test_mode_pengguna_menolak_skala_kriteria_lain(): void
     {
-=======
-    public function test_mode_pengguna_menolak_skala_kriteria_lain(): void {
->>>>>>> 3910dc400275012fe524aad2fa49704b501341b1
         $admin = $this->user('admin');
         $this->batch60($admin);
         Http::fake($this->stubs());
@@ -363,12 +263,8 @@ class MlIntegrasiTest extends TestCase {
         $this->assertSame(0, PredictionLog::count());
     }
 
-<<<<<<< HEAD
     public function test_mode_pengguna_saat_ml_mati(): void
     {
-=======
-    public function test_mode_pengguna_saat_ml_mati(): void {
->>>>>>> 3910dc400275012fe524aad2fa49704b501341b1
         $admin = $this->user('admin');
         $this->batch60($admin);
         Http::fake($this->stubs());
@@ -376,23 +272,15 @@ class MlIntegrasiTest extends TestCase {
 
         $skala = Kriteria::with('skalaPenilaians')->get()->mapWithKeys(fn ($k) => [$k->id => $k->skalaPenilaians->first()->id])->all();
         // stub /predict lama terdaftar lebih dulu (yang pertama cocok menang), jadi ganti seluruh fabrik HTTP
-<<<<<<< HEAD
         Http::swap(new Factory);
-=======
-        Http::swap(new \Illuminate\Http\Client\Factory());
->>>>>>> 3910dc400275012fe524aad2fa49704b501341b1
         Http::fake(['ml.test/predict' => fn () => throw new ConnectionException('refused')]);
         $this->post('/prediksi', ['skala' => $skala])->assertStatus(503)->assertSee('tidak dapat dihubungi');
         $this->assertSame(0, PredictionLog::count());
     }
 
     // ------------------------------------------------------------------ dashboard, evaluasi, perbandingan
-<<<<<<< HEAD
     public function test_ringkasan_evaluasi_dan_detail_tampil(): void
     {
-=======
-    public function test_ringkasan_evaluasi_dan_detail_tampil(): void {
->>>>>>> 3910dc400275012fe524aad2fa49704b501341b1
         $admin = $this->user('admin');
         $this->batch60($admin);
         Http::fake($this->stubs());
@@ -408,12 +296,8 @@ class MlIntegrasiTest extends TestCase {
             ->assertSee('Confusion matrix')->assertSee('Pentingnya fitur')->assertSee('M000');   // id 1 = pelamar pertama
     }
 
-<<<<<<< HEAD
     public function test_perbandingan_dengan_narasumber(): void
     {
-=======
-    public function test_perbandingan_dengan_narasumber(): void {
->>>>>>> 3910dc400275012fe524aad2fa49704b501341b1
         $admin = $this->user('admin');
         $this->batch60($admin);
         Alternatif::orderBy('id')->limit(10)->update(['status_manual_narasumber' => 'Layak']);
@@ -427,27 +311,18 @@ class MlIntegrasiTest extends TestCase {
             && array_keys($r['items'][0]['values']) === ['C1', 'C2']);
     }
 
-<<<<<<< HEAD
     public function test_perbandingan_saat_ml_mati_tidak_error(): void
     {
-=======
-    public function test_perbandingan_saat_ml_mati_tidak_error(): void {
->>>>>>> 3910dc400275012fe524aad2fa49704b501341b1
         $admin = $this->user('admin');
         $this->batch60($admin);
         Alternatif::orderBy('id')->limit(10)->update(['status_manual_narasumber' => 'Layak']);
         Http::fake($this->stubs());
         $this->latih($admin);
 
-<<<<<<< HEAD
         Http::swap(new Factory);
         Http::fake(function () {
             throw new ConnectionException('refused');
         });
-=======
-        Http::swap(new \Illuminate\Http\Client\Factory());
-        Http::fake(function () { throw new ConnectionException('refused'); });
->>>>>>> 3910dc400275012fe524aad2fa49704b501341b1
         $this->actingAs($this->user('pimpinan'))->get('/pimpinan/perbandingan')->assertOk()->assertSee('tidak dapat dihubungi');
     }
 }

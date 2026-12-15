@@ -12,15 +12,12 @@
         <div class="mb-4 rounded border border-amber-300 bg-amber-50 px-4 py-2 text-sm text-amber-800">Baru {{ $totalManual }} pelamar memiliki keputusan narasumber. Tugas mensyaratkan minimal 10 data (isi lewat menu Data Pelamar).</div>
     @endif
 
-<<<<<<< HEAD
     <div class="mb-4 flex flex-wrap items-center gap-2 text-sm">
         <span class="font-medium">Ekspor perbandingan:</span>
         @foreach (['pdf' => 'PDF', 'excel' => 'Excel', 'csv' => 'CSV'] as $f => $l)
             <a href="{{ route('pimpinan.ekspor', ['jenis' => 'perbandingan', 'format' => $f]) }}" class="rounded border px-3 py-1 hover:bg-slate-100">{{ $l }}</a>
         @endforeach
     </div>
-=======
->>>>>>> 3910dc400275012fe524aad2fa49704b501341b1
     <div class="mb-6 grid gap-3 sm:grid-cols-4">
         <div class="rounded-lg bg-white p-4 shadow-sm"><div class="text-xs text-slate-500">Data uji banding</div><div class="text-2xl font-semibold">{{ $n }}</div></div>
         <div class="rounded-lg bg-white p-4 shadow-sm"><div class="text-xs text-slate-500">Model sama dengan narasumber</div>

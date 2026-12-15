@@ -13,11 +13,7 @@
         "barryvdh/laravel-dompdf": "^3.1",
         "laravel/framework": "^13.17",
         "laravel/tinker": "^3.0",
-<<<<<<< HEAD
-        "maatwebsite/excel": "4.0"
-=======
         "maatwebsite/excel": "^4.0"
->>>>>>> 3910dc400275012fe524aad2fa49704b501341b1
     },
     "require-dev": {
         "fakerphp/faker": "^1.23",

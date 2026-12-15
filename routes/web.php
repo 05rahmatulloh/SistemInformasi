@@ -1,16 +1,10 @@
 <?php
-<<<<<<< HEAD
 
 use App\Http\Controllers\Admin\AlternatifController;
 use App\Http\Controllers\Admin\KriteriaController;
 use App\Http\Controllers\Admin\ModelController;
 use App\Http\Controllers\Admin\SkalaPenilaianController;
 use App\Http\Controllers\Admin\UserController;
-=======
-use App\Http\Controllers\Admin\{AlternatifController, KriteriaController, ModelController, SkalaPenilaianController, UserController};
-use App\Http\Controllers\Pimpinan\{EvaluasiController, PerbandinganController, RingkasanController};
-use App\Http\Controllers\PrediksiController;
->>>>>>> 3910dc400275012fe524aad2fa49704b501341b1
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\Penilai\PenilaianController;
@@ -64,6 +58,7 @@ Route::middleware('auth')->group(function () {
     // Tahap 5: input penilaian & perhitungan WP (admin juga boleh membantu menilai)
     Route::middleware('role:admin,penilai')->prefix('penilai')->name('penilai.')->group(function () {
         Route::get('alternatif', [PenilaianController::class, 'index'])->name('alternatif.index');
+
         // Tahap 8: import penilaian massal (rute statis sebelum rute berparameter)
         Route::get('import', [PenilaianImportController::class, 'index'])->name('import.index');
         Route::get('import/template', [PenilaianImportController::class, 'template'])->name('import.template');
@@ -79,17 +74,16 @@ Route::middleware('auth')->group(function () {
         Route::post('wp-simulasi', [WpController::class, 'simulasiHitung'])->name('wp.simulasi.hitung');
         Route::get('wp/{batch}', [WpController::class, 'show'])->name('wp.show');
     });
-    // Tahap 7: dashboard, evaluasi model, uji banding narasumber
+
+    // Tahap 7 & 8: dashboard, evaluasi model, uji banding narasumber, dan ekspor PDF/Excel
     Route::middleware('role:pimpinan,admin')->prefix('pimpinan')->name('pimpinan.')->group(function () {
         Route::get('ringkasan', RingkasanController::class)->name('ringkasan');
         Route::get('evaluasi', [EvaluasiController::class, 'index'])->name('evaluasi.index');
         Route::get('evaluasi/{evaluation}', [EvaluasiController::class, 'show'])->name('evaluasi.show');
         Route::get('perbandingan', PerbandinganController::class)->name('perbandingan');
-<<<<<<< HEAD
+
+        // Tahap 8: ekspor PDF/Excel
         Route::get('ekspor/{jenis}/{format}', EksporController::class)->name('ekspor')
             ->where('jenis', 'seleksi|evaluasi|perbandingan')->where('format', 'pdf|excel|csv');
-=======
-        // Tahap 8: ekspor PDF/Excel
->>>>>>> 3910dc400275012fe524aad2fa49704b501341b1
     });
 });
